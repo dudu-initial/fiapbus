@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}FIAPBus | Consulta{% endblock %}
+
+{% block content %}
+<section class="hero-grid">
+    <article class="panel panel--hero">
+        <p class="section-tag">{{ line.service_days }}</p>
+        <h1>Servico de transporte gratuito</h1>
+        <p class="lede">
+            O fretado conecta o Terminal Vila Mariana e a FIAP Aclimacao em uma unica linha,
+            sem paradas intermediarias. No prototipo, as saidas sao simuladas a cada
+            <strong>{{ line.interval_minutes }} minutos</strong>.
+        </p>
+
+        <div class="hero-stats">
+            <div>
+                <span class="stat-label">Linha</span>
+                <strong>{{ line.name }}</strong>
+            </div>
+            <div>
+                <span class="stat-label">Intervalo</span>
+                <strong>{{ line.interval_minutes }} min</strong>
+            </div>
+            <div>
+                <span class="stat-label">Percurso simulado</span>
+                <strong>{{ line.trip_duration_minutes }} min</strong>
+            </div>
+        </div>
+    </article>
+
+    <article class="panel panel--form">
+        <p class="section-tag">Consulta rapida</p>
+        <h2>Escolha o sentido</h2>
+        <p>Veja se o onibus ja saiu do ponto e acompanhe as proximas partidas.</p>
+
+        <form method="get" action="{{ url_for('web.home') }}" class="direction-form">
+            <div class="choice-grid">
+                {% for direction in directions %}
+                    <label class="choice-card">
+                        <input
+                            type="radio"
+                            name="direction_id"
+                            value="{{ direction.id }}"
+                            {% if selected_direction_id == direction.id %}checked{% endif %}
+                        >
+                        <span class="choice-card__title">{{ direction.short_name }}</span>
+                        <span class="choice-card__meta">
+                            {{ direction.origin.name }} -> {{ direction.destination.name }}
+                        </span>
+                    </label>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn-primary">Atualizar previsao</button>
+        </form>
+    </article>
+</section>
+
+<section class="content-grid">
+    <article class="panel panel--metric">
+        <p class="section-tag">Consulta ao vivo</p>
+        <h2>{{ status.direction.name }}</h2>
+        <p class="muted-copy">{{ status.notice }}</p>
+
+        {% if status.next_departure %}
+            <div class="metric-strip">
+                <div class="metric-box">
+                    <span>Proxima saida</span>
+                    <strong>{{ status.next_departure.predicted_departure_label }}</strong>
+                    <small>{{ status.next_departure.day_label }}</small>
+                </div>
+                <div class="metric-box">
+                    <span>Chegada estimada</span>
+                    <strong>{{ status.next_departure.arrival_label }}</strong>
+                    <small>{{ status.next_departure.status_label }}</small>
+                </div>
+                <div class="metric-box">
+                    <span>Origem</span>
+                    <strong>{{ status.direction.origin.name }}</strong>
+                    <small>Sem paradas no meio</small>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                Nenhuma partida futura encontrada para este sentido.
+            </div>
+        {% endif %}
+
+        <div class="split-highlight">
+            <div>
+                <span class="stat-label">Ultima saida registrada</span>
+                <strong>
+                    {% if status.last_departure %}
+                        {{ status.last_departure.predicted_departure_label }}
+                    {% else %}
+                        Ainda nao saiu
+                    {% endif %}
+                </strong>
+            </div>
+            <div>
+                <span class="stat-label">Status</span>
+                <strong>
+                    {% if status.last_departure %}
+                        Ja passou neste ponto
+                    {% else %}
+                        Ainda nao passou
+                    {% endif %}
+                </strong>
+            </div>
+        </div>
+    </article>
+
+    <article class="panel">
+        <p class="section-tag">Proximas partidas</p>
+        <h2>Agenda prevista</h2>
+        <div class="trip-list">
+            {% for trip in status.next_departures %}
+                <div class="trip-row">
+                    <div>
+                        <strong>{{ trip.predicted_departure_label }}</strong>
+                        <span>{{ trip.day_label }} - {{ trip.period_label }}</span>
+                    </div>
+                    <div>
+                        <strong>{{ trip.arrival_label }}</strong>
+                        <span>Chega em {{ trip.destination.name }}</span>
+                    </div>
+                    <div>
+                        <strong>{{ trip.delay_minutes }} min</strong>
+                        <span>{{ trip.status_label }}</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="section-header">
+    <p class="section-tag">{{ line.service_days }}</p>
+    <h2>Operacao oficial por periodo</h2>
+</section>
+
+<section class="panel-grid">
+    {% for period_panel in schedule_panels %}
+        <article class="panel">
+            <p class="section-tag">{{ period_panel.label }}</p>
+            <div class="bullet-stack">
+                {% for item in period_panel["items"] %}
+                    <div class="bullet-item">
+                        <h3>{{ item.direction.name }}</h3>
+                        <p>{{ item.range_label }}</p>
+                        <div class="chip-row">
+                            {% for label in item.departure_labels %}
+                                <span class="chip">{{ label }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="address-block">
+                <h3>Local de saida e chegada</h3>
+                <ul class="detail-list">
+                    <li>Terminal Vila Mariana: {{ period_panel.terminal_address }}</li>
+                    <li>FIAP Aclimacao: {{ period_panel.campus_address }}</li>
+                </ul>
+            </div>
+        </article>
+    {% endfor %}
+</section>
+
+<section class="content-grid">
+    <article class="panel">
+        <p class="section-tag">Sentidos monitorados</p>
+        <h2>Resumo da linha</h2>
+        <div class="trip-list">
+            {% for card in dashboard_cards %}
+                <div class="trip-row">
+                    <div>
+                        <strong>{{ card.direction.short_name }}</strong>
+                        <span>{{ card.direction.origin.name }} -> {{ card.direction.destination.name }}</span>
+                    </div>
+                    <div>
+                        <strong>
+                            {% if card.next_trip %}
+                                {{ card.next_trip.predicted_departure_label }}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </strong>
+                        <span>Proxima saida</span>
+                    </div>
+                    <div>
+                        <strong>
+                            {% if card.next_trip %}
+                                {{ card.next_trip.arrival_label }}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </strong>
+                        <span>Chegada prevista</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel">
+        <p class="section-tag">Pontos do servico</p>
+        <h2>Sem paradas intermediarias</h2>
+        <ul class="detail-list">
+            <li>Terminal Vila Mariana: embarque e desembarque do lado do terminal.</li>
+            <li>FIAP Aclimacao: embarque e desembarque na Rua Coronel Joaquim Teixeira da Silva Braga.</li>
+            <li>Fluxo unico: o usuario consulta ida ou volta, sem escolher pontos extras.</li>
+        </ul>
+    </article>
+</section>
+{% endblock %}

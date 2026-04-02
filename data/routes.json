@@ -1,0 +1,71 @@
+{
+  "line": {
+    "id": "fiapbus-vila-mariana",
+    "name": "Terminal Vila Mariana <-> FIAP Aclimacao",
+    "service_days": "De segunda-feira a sexta-feira",
+    "interval_minutes": 20,
+    "trip_duration_minutes": 12,
+    "description": "Servico gratuito entre o Terminal Vila Mariana e o campus FIAP Aclimacao, sem paradas intermediarias no prototipo.",
+    "points": [
+      {
+        "id": "terminal-vila-mariana",
+        "name": "Terminal Vila Mariana",
+        "addresses": {
+          "morning": "Av. Lins de Vasconcelos, em frente ao no 3448",
+          "night": "Av. Noe de Azevedo, altura do no 103"
+        }
+      },
+      {
+        "id": "fiap-aclimacao",
+        "name": "FIAP Aclimacao",
+        "addresses": {
+          "default": "Rua Coronel Joaquim Teixeira da Silva Braga"
+        }
+      }
+    ],
+    "directions": [
+      {
+        "id": "terminal-fiap",
+        "name": "Terminal Vila Mariana -> FIAP Aclimacao",
+        "short_name": "Terminal -> FIAP",
+        "origin_id": "terminal-vila-mariana",
+        "destination_id": "fiap-aclimacao",
+        "windows": [
+          {
+            "period_id": "morning",
+            "label": "Manha",
+            "start": "06:50",
+            "end": "07:50"
+          },
+          {
+            "period_id": "night",
+            "label": "Noite",
+            "start": "18:00",
+            "end": "19:40"
+          }
+        ]
+      },
+      {
+        "id": "fiap-terminal",
+        "name": "FIAP Aclimacao -> Terminal Vila Mariana",
+        "short_name": "FIAP -> Terminal",
+        "origin_id": "fiap-aclimacao",
+        "destination_id": "terminal-vila-mariana",
+        "windows": [
+          {
+            "period_id": "morning",
+            "label": "Manha",
+            "start": "11:40",
+            "end": "13:00"
+          },
+          {
+            "period_id": "night",
+            "label": "Noite",
+            "start": "22:30",
+            "end": "23:10"
+          }
+        ]
+      }
+    ]
+  }
+}

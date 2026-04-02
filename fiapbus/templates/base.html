@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FIAPBus{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="site-header">
+            <a class="brand" href="{{ url_for('web.home') }}">FIAP<span>Bus</span></a>
+            <nav class="site-nav">
+                <a href="{{ url_for('web.home') }}">Consulta</a>
+                <a href="{{ url_for('web.schedules') }}">Horarios</a>
+                <a href="{{ url_for('web.panel') }}">Painel</a>
+            </nav>
+        </header>
+
+        <main class="page-content">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="site-footer">
+            <p>Interface inspirada na pagina oficial de transporte da FIAP.</p>
+            <p>Prototipo academico em Flask para demonstrar o nucleo do sistema.</p>
+        </footer>
+    </div>
+</body>
+</html>

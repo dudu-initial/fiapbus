@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}FIAPBus | Horarios{% endblock %}
+
+{% block content %}
+<section class="section-header">
+    <p class="section-tag">{{ line.service_days }}</p>
+    <h1>Grade de horarios da linha unica</h1>
+    <p class="lede">
+        A operacao foi simplificada para uma unica linha entre o Terminal Vila Mariana e a
+        FIAP Aclimacao, com partidas em blocos de manha e noite.
+    </p>
+</section>
+
+<section class="panel-grid">
+    {% for period_panel in schedule_panels %}
+        <article class="panel">
+            <p class="section-tag">{{ period_panel.label }}</p>
+            <div class="bullet-stack">
+                {% for item in period_panel["items"] %}
+                    <div class="bullet-item">
+                        <h2>{{ item.direction.short_name }}</h2>
+                        <p>{{ item.range_label }}</p>
+                        <div class="chip-row">
+                            {% for label in item.departure_labels %}
+                                <span class="chip">{{ label }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </article>
+    {% endfor %}
+</section>
+
+<section class="panel-grid">
+    {% for brief in direction_briefs %}
+        <article class="panel">
+            <p class="section-tag">Sentido</p>
+            <h2>{{ brief.direction.name }}</h2>
+            <p>{{ brief.direction.origin.name }} -> {{ brief.direction.destination.name }}</p>
+
+            {% for period in brief.periods %}
+                <div class="schedule-block">
+                    <h3>{{ period.label }}</h3>
+                    <p>Saidas entre {{ period.start }} e {{ period.end }}</p>
+                    <div class="chip-row">
+                        {% for label in period.departure_labels %}
+                            <span class="chip">{{ label }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}FIAPBus | Painel{% endblock %}
+
+{% block content %}
+<section class="section-header">
+    <p class="section-tag">Painel operacional</p>
+    <h1>Visao consolidada da operacao</h1>
+</section>
+
+<section class="content-grid">
+    <article class="panel panel--metric">
+        <p class="section-tag">Indicadores</p>
+        <div class="metric-strip">
+            <div class="metric-box">
+                <span>Pontos atendidos</span>
+                <strong>{{ metrics.points }}</strong>
+                <small>Terminal e campus</small>
+            </div>
+            <div class="metric-box">
+                <span>Sentidos</span>
+                <strong>{{ metrics.directions }}</strong>
+                <small>Ida e volta</small>
+            </div>
+            <div class="metric-box">
+                <span>Saidas por dia util</span>
+                <strong>{{ metrics.daily_departures }}</strong>
+                <small>Cronograma de 20 em 20 min</small>
+            </div>
+            <div class="metric-box">
+                <span>Intervalo</span>
+                <strong>{{ metrics.interval_minutes }} min</strong>
+                <small>Simulado no prototipo</small>
+            </div>
+        </div>
+    </article>
+
+    <article class="panel">
+        <p class="section-tag">Proxima janela</p>
+        <div class="trip-list">
+            {% for card in cards %}
+                <div class="trip-row">
+                    <div>
+                        <strong>{{ card.direction.short_name }}</strong>
+                        <span>{{ card.direction.origin.name }} -> {{ card.direction.destination.name }}</span>
+                    </div>
+                    <div>
+                        <strong>
+                            {% if card.next_trip %}
+                                {{ card.next_trip.predicted_departure_label }}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </strong>
+                        <span>Saida prevista</span>
+                    </div>
+                    <div>
+                        <strong>
+                            {% if card.next_trip %}
+                                {{ card.next_trip.arrival_label }}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </strong>
+                        <span>Chegada estimada</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="panel-grid">
+    {% for brief in direction_briefs %}
+        <article class="panel">
+            <p class="section-tag">{{ brief.direction.short_name }}</p>
+            <h2>{{ brief.direction.origin.name }}</h2>
+            <p>Destino: {{ brief.direction.destination.name }}</p>
+
+            {% for period in brief.periods %}
+                <div class="schedule-block">
+                    <h3>{{ period.label }}</h3>
+                    <p>{{ period.start }} -> {{ period.end }}</p>
+                    <div class="chip-row">
+                        {% for label in period.departure_labels %}
+                            <span class="chip">{{ label }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}
